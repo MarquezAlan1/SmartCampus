@@ -1,0 +1,41 @@
+version: '3.8'
+
+services:
+  backend:
+    build:
+      context: ./backend/Backend-SmartCampus
+      dockerfile: Dockerfile
+    container_name: smartcampus-backend
+    ports:
+      - "8081:8081"
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://aws-1-us-east-2.pooler.supabase.com:6543/postgres?prepareThreshold=0
+      - SPRING_DATASOURCE_USERNAME=postgres.edcbvfneafpkzufeabpg
+      - SPRING_DATASOURCE_PASSWORD=SmartCampusUCB1223
+      - JWT_SECRET=SmartCampusUCBSecretKeyForJWT2024VerySecureAndLongEnoughKey123456789
+      - SUPABASE_URL=https://edcbvfneafpkzufeabpg.supabase.co
+      - SUPABASE_SERVICE_ROLE_KEY=TU_SUPABASE_SERVICE_ROLE_KEY
+      - SPRING_MAIL_USERNAME=TU_CORREO
+      - SPRING_MAIL_PASSWORD=TU_PASSWORD
+      - GROQ_API_KEY=${GROQ_API_KEY}
+      - GROQ_API_MODEL=openai/gpt-oss-20b
+    networks:
+      - smartcampus-network
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend/Frontend-SmartCampus
+      dockerfile: Dockerfile
+    container_name: smartcampus-frontend
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+    networks:
+      - smartcampus-network
+    restart: unless-stopped
+
+networks:
+  smartcampus-network:
+    driver: bridge
